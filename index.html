@@ -550,6 +550,18 @@ kbd{font:12px ui-monospace,monospace;background:var(--bg,#f3f5f8);border:1px sol
   <div class="card"><h3>ഉള്ളടക്കം <button type="button" class="cx" data-a="cs" data-id="encl" title="മായ്ക്കുക">✕ മായ്ക്കുക</button></h3><div class="ll" id="ll-encl" data-num data-lab="ഉള്ളടക്കം" data-ph="തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക"></div><div class="chips" id="enclChips"></div></div>
   <div class="card" data-for="order,circular,endorse"><h3>സ്വീകർത്താവ് (പട്ടിക) <button type="button" class="cx" data-a="cs" data-id="rcpt" title="മായ്ക്കുക">✕ മായ്ക്കുക</button></h3><div class="ll" id="ll-rcpt" data-num data-lab="സ്വീകർത്താവ്" data-ph="തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക"></div><div class="chips" id="rcptChips"></div></div>
   <div class="card"><h3>പകർപ്പ് <button type="button" class="cx" data-a="cs" data-id="cc" title="മായ്ക്കുക">✕ മായ്ക്കുക</button></h3><div class="ll" id="ll-cc" data-num data-lab="പകർപ്പ്" data-ph="തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക"></div><div class="chips" id="ccChips"></div></div>
+  <div class="card" id="xSigCard" data-for="letter,order,circular,endorse"><h3>✍️ ഒപ്പ് (ചിത്രം) <small>ഓപ്ഷണൽ — പ്രിന്റ് മോഡിൽ മാത്രം</small></h3>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <img id="xSigPv" alt="" hidden style="height:64px;max-width:220px;object-fit:contain;background:#fff;border:1px dashed var(--line);border-radius:6px;padding:4px">
+      <label class="btn g" style="cursor:pointer;display:inline-block">🖼️ ഒപ്പിന്റെ ചിത്രം ചേർക്കുക (JPG / PNG)<input type="file" id="xSigF" accept="image/png,image/jpeg" hidden></label>
+      <button type="button" class="btn g" id="xSigRm" hidden>🗑️ നീക്കുക</button>
+    </div>
+    <div id="xSigOpt" hidden style="margin-top:8px">
+      <label class="ck" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="xSigUse" checked> ഈ കത്തിൽ ഒപ്പ് ഉൾപ്പെടുത്തുക</label>
+      <label class="ck" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="xSigDef"> ഈ ഒപ്പ് സ്ഥിരമായി സൂക്ഷിക്കുക (പുതിയ കത്തുകളിലും സ്വയം വരും)</label>
+    </div>
+    <p class="note" style="margin:6px 0 0">ഒപ്പ് “വിശ്വസ്തതയോടെ”-ക്കും പേരിനും/തസ്തികയ്ക്കും നടുവിലായി വരും. വെള്ള പശ്ചാത്തലം സ്വയം ഒഴിവാക്കി, അരികുകൾ വെട്ടി, വ്യക്തത കുറയാതെ ഉചിതമായ വലുപ്പത്തിലാക്കും.</p>
+  </div>
   <div class="card" id="sgCard" hidden><h3>ഒപ്പിടുന്നയാൾ <small>പേര്, PEN, തസ്തിക തനിയെ വരും</small></h3><select id="signer" aria-label="ഒപ്പിടുന്നയാൾ"></select></div>
   <button type="button" class="btn mob-pv-btn" id="mobPvBtn">👁 പ്രിവ്യൂ കാണുക →</button>
 </div>
@@ -3297,7 +3309,10 @@ kbd{font:12px ui-monospace,monospace;background:var(--bg,#f3f5f8);border:1px sol
         fk: "sig:close"
       }));
     }
-    for (let _0xdfcf30 = 0, _0x4e60cc = _0x519401 ? _0x4b9246("sigGap") : 0; _0xdfcf30 < (_0x519401 ? Math.max(_0x4e60cc ? 1 : 0, _0x4e60cc - _0x5a6a19.s) : Math.max(1, (_0x20e21c ? 3 : 2) - _0x5a6a19.s)); _0xdfcf30++) {
+    const _xsg = _0x519401 ? null : _XSigEff(_0x4911ee);
+    if (_xsg) {
+      _0x4e0ac9.push(_XSigItem(_xsg, Math.max(1, (_0x20e21c ? 3 : 2) - _0x5a6a19.s)));
+    } else for (let _0xdfcf30 = 0, _0x4e60cc = _0x519401 ? _0x4b9246("sigGap") : 0; _0xdfcf30 < (_0x519401 ? Math.max(_0x4e60cc ? 1 : 0, _0x4e60cc - _0x5a6a19.s) : Math.max(1, (_0x20e21c ? 3 : 2) - _0x5a6a19.s)); _0xdfcf30++) {
       _0x4e0ac9.push(_0xe9e860("", {
         jc: "right",
         kg: 1,
@@ -5209,6 +5224,8 @@ ${t.map(x => `<div class="xtr" data-n="${_0x31fc5a((x.name + " " + (x.subject ||
       _XBrSpInit();
       _XDictEvents();
       _XDictInit();
+      _XSigInit();
+      _XSigLoad();
       _XRtiLoad();
       setTimeout(_XRtiRemind, 1500);
     } catch (e) { console.warn("e-Letter additions:", e); }
@@ -6641,6 +6658,125 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
     } catch (e) {}
   }
 
+
+  /* privacy: the signature picture never goes into backup / settings files */
+  const _XNoSigS = S => { const o = Object.assign({}, S); delete o.sigImg; delete o.sigDef; return o; };
+  const _XNoSigL = L => (L || []).map(l => { if (!l || !l.sigImg) return l; const o = Object.assign({}, l); delete o.sigImg; return o; });
+  /* ---------- v1.8: signature picture between the closing line and the name ---------- */
+  const _XSG_MAXH = 80, _XSG_MAXW = 200;
+  const _XSG_PX = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  function _XSigEff(L) {
+    if (!L || L.sigOff) return null;
+    const S = _0x24cd05.S, im = L.sigImg || (S.sigDef && S.sigImg) || null;
+    return im && im.s ? im : null;
+  }
+  function _XSigFit(im) {
+    const k = Math.min(_XSG_MAXH / im.h, _XSG_MAXW / im.w);
+    return { s: im.s, w: Math.max(1, Math.round(im.w * k)), h: Math.max(1, Math.round(im.h * k)) };
+  }
+  function _XSigItem(im, n) {
+    const fit = _XSigFit(im), lh = _0x4b9246("size") * 1.333 * 1.25;
+    return { t: "sgi", im: fit, H: Math.round(Math.max(n * lh, fit.h + 10)), kg: 1, hl: 1 };
+  }
+  function _XSigHtml(it) {
+    return `<div data-sgi style="height:${it.H}px;display:flex;align-items:center;justify-content:flex-end;line-height:0"><img src="${it.im.s}" alt="" width="${it.im.w}" height="${it.im.h}" style="height:${it.im.h}px;width:${it.im.w}px;display:block"></div>`;
+  }
+  function _XDxSig(it) {
+    const rowTw = Math.round(it.H * 15), imTw = Math.round(it.im.h * 15), pad = Math.max(0, Math.round((rowTw - imTw) / 2));
+    return '<w:p><w:pPr><w:keepNext/><w:jc w:val="right"/><w:spacing w:before="' + pad + '" w:after="' + pad + '" w:line="240" w:lineRule="auto"/></w:pPr>' + _XDxRunPic(it.im, "rIdSg") + '</w:p>';
+  }
+  function _XSigBytes(m) {
+    const it = (m || []).find(x => x.t === "sgi");
+    if (it) return _XDxLogoBytes(it.im);
+    const b = atob(_XSG_PX), u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  }
+  /* photo/scan -> transparent PNG, ink only (white paper removed, margins cropped) */
+  async function _XSigProcess(file) {
+    const url = await new Promise((ok, er) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = er; r.readAsDataURL(file); });
+    const img = await new Promise((ok, er) => { const i = new Image(); i.onload = () => ok(i); i.onerror = er; i.src = url; });
+    const ow = img.naturalWidth, oh = img.naturalHeight, k = Math.min(1, 1000 / Math.max(ow, oh));
+    const W = Math.max(1, Math.round(ow * k)), H = Math.max(1, Math.round(oh * k));
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(img, 0, 0, W, H);
+    const id = x.getImageData(0, 0, W, H), p = id.data;
+    let hasA = false;
+    for (let i = 3; i < p.length; i += 4) if (p[i] < 250) { hasA = true; break; }
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+      const i = (y * W + xx) * 4;
+      if (!hasA) {
+        const m = Math.min(p[i], p[i + 1], p[i + 2]);
+        const a = Math.max(0, Math.min(255, Math.round((255 - m - 25) * 1.6)));
+        if (a < 8) p[i + 3] = 0;
+        else {
+          p[i + 3] = a;
+          for (let q = 0; q < 3; q++) p[i + q] = Math.max(0, Math.min(255, Math.round(255 - (255 - p[i + q]) * 255 / a)));
+        }
+      }
+      if (p[i + 3] > 40) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0) throw new Error("blank");
+    const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.03);
+    x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
+    x.putImageData(id, 0, 0);
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, o = document.createElement("canvas");
+    o.width = cw; o.height = ch;
+    o.getContext("2d").drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch);
+    return { s: o.toDataURL("image/png"), w: cw, h: ch, ow, oh };
+  }
+  function _XSigVis() {
+    const c = _0x22f4fd("xSigCard");
+    if (!c) return;
+    const L = _0x37e94a, S = _0x24cd05.S, has = !!(L.sigImg || (S.sigDef && S.sigImg));
+    c.style.display = L.mode === "eoffice" ? "none" : "";
+    const im = L.sigImg || (S.sigDef && S.sigImg) || null, pv = _0x22f4fd("xSigPv");
+    pv.hidden = !im; if (im) pv.src = im.s;
+    _0x22f4fd("xSigRm").hidden = !L.sigImg;
+    _0x22f4fd("xSigOpt").hidden = !has;
+    _0x22f4fd("xSigUse").checked = !L.sigOff;
+    _0x22f4fd("xSigDef").checked = !!S.sigDef;
+  }
+  function _XSigLoad() { try { _XSigVis(); } catch (e) {} }
+  function _XSigSync() {
+    try {
+      const u = _0x22f4fd("xSigUse");
+      if (!u) return;
+      const L = _0x37e94a;
+      if (L.sigImg || (_0x24cd05.S.sigDef && _0x24cd05.S.sigImg)) { if (u.checked) delete L.sigOff; else L.sigOff = 1; }
+      _XSigVis();
+    } catch (e) {}
+  }
+  function _XSigInit() {
+    const f = _0x22f4fd("xSigF");
+    if (!f || f._xi) return;
+    f._xi = 1;
+    f.addEventListener("change", async () => {
+      const file = f.files && f.files[0];
+      f.value = "";
+      if (!file) return;
+      try {
+        const r = await _XSigProcess(file);
+        _0x37e94a.sigImg = { s: r.s, w: r.w, h: r.h };
+        delete _0x37e94a.sigOff;
+        if (_0x24cd05.S.sigDef) { _0x24cd05.S.sigImg = _0x37e94a.sigImg; _0x29de1c(); }
+        _XSigVis(); _0x532060();
+        _0x58eeaf(Math.max(r.ow, r.oh) < 300 ? "ഒപ്പ് ചേർത്തു — ചിത്രം ചെറുതാണ്, പ്രിന്റിൽ മങ്ങിയേക്കാം" : "ഒപ്പ് ചേർത്തു");
+      } catch (e) { _0x58eeaf("ഈ ചിത്രത്തിൽ ഒപ്പ് കണ്ടെത്താൻ കഴിഞ്ഞില്ല", 1); }
+    });
+    _0x22f4fd("xSigRm").addEventListener("click", () => { delete _0x37e94a.sigImg; _XSigVis(); _0x532060(); });
+    _0x22f4fd("xSigDef").addEventListener("change", e => {
+      const S = _0x24cd05.S;
+      if (e.target.checked) { const im = _0x37e94a.sigImg || S.sigImg; if (im) { S.sigImg = im; S.sigDef = true; } else { e.target.checked = false; } }
+      else { S.sigDef = false; delete S.sigImg; }
+      _0x29de1c(); _XSigVis(); _0x532060();
+    });
+    _0x22f4fd("xSigUse").addEventListener("change", () => { _XSigSync(); _0x532060(); });
+  }
+
   function _0xHD3(_0xi, _0xm) {
     const _cp = _0xm === "cp";
     const _lg = _cp ? !!_0x24cd05.S.eoLogo : _0x24cd05.S.appLogo !== false;
@@ -6671,7 +6807,9 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
     const _0x229ec6 = (_0x3d0594 === "pv" || _0x3d0594 === "pr" && !_0x333da2) && _0x1e3887(_0x16d85d);
     _0x16d85d.forEach((_0x5f31b4, _0x1a5156) => {
       let _0x552a38;
-      if (_0x5f31b4.t === "k70") {
+      if (_0x5f31b4.t === "sgi") {
+        _0x552a38 = _XSigHtml(_0x5f31b4);
+      } else if (_0x5f31b4.t === "k70") {
         _0x552a38 = _XK70Html(_0x5f31b4, _0x3d0594, _0x333da2, _0x16d85d);
       } else if (_0x5f31b4.t === "hd3") {
         _0x552a38 = _0xHD3(_0x5f31b4, _0x3d0594);
@@ -6810,7 +6948,7 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
   }
   function _0xcfd689(_0xa9045b) {
     const _0x2440a2 = _0x35e5dd => _0x35e5dd.r.map(_0x39dc67 => _0x39dc67.br ? "\n" : _0x39dc67.x).join("");
-    return _0xa9045b.filter(_0x3ec20a => _0x3ec20a.t !== "lg" && _0x3ec20a.t !== "hd3" && _0x3ec20a.t !== "k70").map(_0x403bb1 => _0x403bb1.t === "dtb" ? _0x403bb1.tb.g.map(_0x215ec4 => _0x215ec4.filter(_0x55d034 => !_0x55d034.m).map(_0x37bf68 => String(_0x37bf68.t).replace(/\n/g, " ")).join("\t")).join("\n") : _0x403bb1.t === "pb" ? "" : _0x403bb1.t === "p" ? (_0x403bb1.jc === "right" ? "\t\t\t\t\t" : _0x403bb1.jc === "center" ? "\t\t" : _0x403bb1.l > 2000 ? "\t\t\t\t" : "") + _0x2440a2(_0x403bb1) : _0x403bb1.t === "tab" ? _0x2440a2(_0xe9e860(_0x403bb1.a)) + "\t\t\t" + _0x2440a2(_0xe9e860(_0x403bb1.z)) : _0x403bb1.rows.map(_0x4d0a54 => _0x4d0a54.lab + " :\t" + _0x4d0a54.ps.map(_0x2440a2).join("\n\t")).join("\n")).join("\n");
+    return _0xa9045b.filter(_0x3ec20a => _0x3ec20a.t !== "lg" && _0x3ec20a.t !== "hd3" && _0x3ec20a.t !== "k70" && _0x3ec20a.t !== "sgi").map(_0x403bb1 => _0x403bb1.t === "dtb" ? _0x403bb1.tb.g.map(_0x215ec4 => _0x215ec4.filter(_0x55d034 => !_0x55d034.m).map(_0x37bf68 => String(_0x37bf68.t).replace(/\n/g, " ")).join("\t")).join("\n") : _0x403bb1.t === "pb" ? "" : _0x403bb1.t === "p" ? (_0x403bb1.jc === "right" ? "\t\t\t\t\t" : _0x403bb1.jc === "center" ? "\t\t" : _0x403bb1.l > 2000 ? "\t\t\t\t" : "") + _0x2440a2(_0x403bb1) : _0x403bb1.t === "tab" ? _0x2440a2(_0xe9e860(_0x403bb1.a)) + "\t\t\t" + _0x2440a2(_0xe9e860(_0x403bb1.z)) : _0x403bb1.rows.map(_0x4d0a54 => _0x4d0a54.lab + " :\t" + _0x4d0a54.ps.map(_0x2440a2).join("\n\t")).join("\n")).join("\n");
   }
   const _0x57b6b6 = 2740 / 3;
   const _0x17d68c = 2800 / 3;
@@ -8126,6 +8264,7 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
     }
     _0x22f4fd("date").classList.remove("bad");
     _XRtiLoad();
+    _XSigLoad();
     _0x3407c8();
     _0x3c508d();
   }
@@ -8176,6 +8315,7 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
     ["encl", "cc", "rcpt"].forEach(_0x128d70 => _0x37e94a[_0x128d70] = _0x627fb7(_0x22f4fd("ll-" + _0x128d70)));
     _0x37e94a.refs = _0x399c93(_0x22f4fd("ll-refs"));
     _XRtiSync();
+    _XSigSync();
   }
   function _0x532060() {
     _0x15d82b();
@@ -9068,7 +9208,7 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
           const _0x50e935 = (_0x1d58ec, _0x251d6b, _0x7aa592) => `<w:tc><w:tcPr><w:tcW w:w="${_0x1d58ec}" w:type="dxa"/>${_0x7aa592 ? "<w:noWrap/>" : ""}</w:tcPr>${_0x251d6b || "<w:p/>"}</w:tc>`;
           const _0x5489e1 = _0x3ee779.reduce((_0x23bc91, _0x393629, _0x333f95) => _0x393629.kg ? _0x333f95 : _0x23bc91, -1);
           const _0x3f428d = _0x24cd05.S.pgNo && _0x3ee779.pg > 1;
-          const _0x184020 = _0x3ee779.map((_0x2d2b90, _0x1c6217) => _0x2d2b90.t === "k70" ? _XDxK70(_0x2d2b90, _0xa9fad7) : _0x2d2b90.t === "lg" || _0x2d2b90.lg ? _XDxLg(_0x2d2b90, _0xa9fad7, _0x54bd0d, _0x2d2b90.kg && _0x1c6217 < _0x5489e1) : _0x2d2b90.t === "hd3" ? (() => {
+          const _0x184020 = _0x3ee779.map((_0x2d2b90, _0x1c6217) => _0x2d2b90.t === "sgi" ? _XDxSig(_0x2d2b90) : _0x2d2b90.t === "k70" ? _XDxK70(_0x2d2b90, _0xa9fad7) : _0x2d2b90.t === "lg" || _0x2d2b90.lg ? _XDxLg(_0x2d2b90, _0xa9fad7, _0x54bd0d, _0x2d2b90.kg && _0x1c6217 < _0x5489e1) : _0x2d2b90.t === "hd3" ? (() => {
             const _T = _0xa9fad7;
             const _c1 = Math.round(_T * 0.31);
             const _c2 = Math.round(_T * 0.24);
@@ -9165,7 +9305,7 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
             }
             const _0x84d12e = _0xecd9db.reduce((_0x53a955, _0x786593) => _0x53a955 + _0x786593.byteLength, 0);
             return _0x29abef.concat(_0xecd9db, [_0xae29d3(22, [[0, 101010256, 4], [8, _0x41407e.length], [10, _0x41407e.length], [12, _0x84d12e, 4], [16, _0x467b04, 4]])]);
-          }([["[Content_Types].xml", `${_0x3f3d52}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${_0x3f428d ? "<Override PartName=\"/word/footer1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml\"/>" : ""}</Types>`], ["_rels/.rels", `${_0x3f3d52}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${_0x4b70f9}officeDocument" Target="word/document.xml"/></Relationships>`], ["word/_rels/document.xml.rels", `${_0x3f3d52}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${_0x4b70f9}styles" Target="styles.xml"/><Relationship Id="rIdLg" Type="${_0x4b70f9}image" Target="media/logo.png"/><Relationship Id="rIdGv" Type="${_0x4b70f9}image" Target="media/emblem.png"/><Relationship Id="rIdK7" Type="${_0x4b70f9}image" Target="media/k70.png"/><Relationship Id="rIdK8" Type="${_0x4b70f9}image" Target="media/k7l.png"/>${_0x3f428d ? `<Relationship Id="rId2" Type="${_0x4b70f9}footer" Target="footer1.xml"/>` : ""}</Relationships>`], ["word/document.xml", _0x5573ae], ["word/media/logo.png", _XDxLogoBytes()], ["word/media/emblem.png", _XDxLogoBytes(_0x54f909)], ["word/media/k70.png", _XK70Bytes("k70")], ["word/media/k7l.png", _XK70Bytes("k7l")], ["word/styles.xml", `${_0x3f3d52}<w:styles ${_0x2477da}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${_0x22e56b}" w:hAnsi="${_0x22e56b}" w:eastAsia="${_0x22e56b}" w:cs="${_0x22e56b}"/><w:sz w:val="${_0x2ec965 * 2}"/><w:szCs w:val="${_0x2ec965 * 2}"/><w:lang w:val="en-IN" w:bidi="ml-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="${_0x24aa86}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`], ...(_0x3f428d ? [["word/footer1.xml", _0x2170ef]] : [])]), {
+          }([["[Content_Types].xml", `${_0x3f3d52}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${_0x3f428d ? "<Override PartName=\"/word/footer1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml\"/>" : ""}</Types>`], ["_rels/.rels", `${_0x3f3d52}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${_0x4b70f9}officeDocument" Target="word/document.xml"/></Relationships>`], ["word/_rels/document.xml.rels", `${_0x3f3d52}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${_0x4b70f9}styles" Target="styles.xml"/><Relationship Id="rIdLg" Type="${_0x4b70f9}image" Target="media/logo.png"/><Relationship Id="rIdGv" Type="${_0x4b70f9}image" Target="media/emblem.png"/><Relationship Id="rIdK7" Type="${_0x4b70f9}image" Target="media/k70.png"/><Relationship Id="rIdK8" Type="${_0x4b70f9}image" Target="media/k7l.png"/><Relationship Id="rIdSg" Type="${_0x4b70f9}image" Target="media/sig.png"/>${_0x3f428d ? `<Relationship Id="rId2" Type="${_0x4b70f9}footer" Target="footer1.xml"/>` : ""}</Relationships>`], ["word/document.xml", _0x5573ae], ["word/media/logo.png", _XDxLogoBytes()], ["word/media/emblem.png", _XDxLogoBytes(_0x54f909)], ["word/media/k70.png", _XK70Bytes("k70")], ["word/media/k7l.png", _XK70Bytes("k7l")], ["word/media/sig.png", _XSigBytes(_0x3ee779)], ["word/styles.xml", `${_0x3f3d52}<w:styles ${_0x2477da}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${_0x22e56b}" w:hAnsi="${_0x22e56b}" w:eastAsia="${_0x22e56b}" w:cs="${_0x22e56b}"/><w:sz w:val="${_0x2ec965 * 2}"/><w:szCs w:val="${_0x2ec965 * 2}"/><w:lang w:val="en-IN" w:bidi="ml-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="${_0x24aa86}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`], ...(_0x3f428d ? [["word/footer1.xml", _0x2170ef]] : [])]), {
             type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           });
         }(_DXM(_0x3e9007(_0x37e94a))), _0x2b15b0() + ".docx");
@@ -9257,9 +9397,9 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
         app: "kathezhuthu",
         v: 2,
         at: Date.now(),
-        S: _0x24cd05.S,
+        S: _XNoSigS(_0x24cd05.S),
         R: _0x24cd05.R,
-        L: _0x24cd05.L,
+        L: _XNoSigL(_0x24cd05.L),
         T: _0x24cd05.T,
         U: {
           ul: _0x24cd05.U.ul
@@ -9388,12 +9528,12 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
     export: () => _0x105929(new Blob([JSON.stringify({
       app: "kathezhuthu",
       v: 2,
-      S: Object.assign({}, _0x24cd05.S, {
+      S: Object.assign(_XNoSigS(_0x24cd05.S), {
         lastBk: 0,
         snapAt: 0
       }),
       R: _0x24cd05.R,
-      L: _0x24cd05.L.filter(_0x4b9f56 => _0x4b9f56.tpl)
+      L: _XNoSigL(_0x24cd05.L.filter(_0x4b9f56 => _0x4b9f56.tpl))
     })], {
       type: "application/json"
     }), "eLetter_Settings.json"),
@@ -11149,12 +11289,13 @@ ${_0x2448c0.S ? "ഇപ്പോഴുള്ള ക്രമീകരണങ്�
           T: _0x24cd05.T,
           ul: _0x24cd05.U.ul
         });
+        const _XOldSig = _0x24cd05.S.sigImg ? { sigImg: _0x24cd05.S.sigImg, sigDef: _0x24cd05.S.sigDef } : {};
         try {
           if (_0x128f9b) {
             _0x24cd05.S = Object.assign({}, _0x317877, _0x128f9b, {
               lastBk: _0x24cd05.S.lastBk,
               snapAt: _0x24cd05.S.snapAt
-            });
+            }, _XOldSig);
             _0x4ebb48(_0x24cd05.S);
             if (!_0x24cd05.S.v21) {
               if (+_0x24cd05.S.lh === 1.15) {
@@ -11178,6 +11319,9 @@ ${_0x2448c0.S ? "ഇപ്പോഴുള്ള ക്രമീകരണങ്�
               }
               const _0x392c04 = _0x4565d6.get(_0x358c6c.id);
               if (!_0x392c04 || (_0x358c6c.updated || 0) >= (_0x392c04.updated || 0)) {
+                if (_0x392c04 && _0x392c04.sigImg && !_0x358c6c.sigImg) {
+                  _0x358c6c.sigImg = _0x392c04.sigImg;
+                }
                 _0x4565d6.set(_0x358c6c.id, _0x358c6c);
               }
             });
