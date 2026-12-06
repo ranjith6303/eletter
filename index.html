@@ -6496,9 +6496,29 @@ ${enh}<div class="xog">${f("aa.ne", "Name (English)", t.aa && t.aa.ne, 0, "e.g. 
     if (m && Date.now() > new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59).getTime()) return null;
     return _XK70Fit(src);
   }
+  /* e-Office copy: both logos are merged into ONE full-width transparent picture (the e-Office editor ignores table widths) */
+  let _XK70C = { k: "", u: "", p: "" };
+  const _XK70Key = it => ["lf", "rt"].map(x => it[x] ? it[x].s.length + it[x].s.slice(-24) + it[x].w + "x" + it[x].h : "-").join("|");
+  function _XK70Warm(it) {
+    const k = _XK70Key(it);
+    if (_XK70C.k === k || _XK70C.p === k) return;
+    _XK70C.p = k;
+    const load = im => new Promise(ok => { if (!im) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = im.s; });
+    Promise.all([load(it.lf), load(it.rt)]).then(([a, b]) => {
+      const K = 2, W = 640 * K, H = _XK70HPX * K, c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const x = c.getContext("2d");
+      if (a) x.drawImage(a, 0, 0, it.lf.w * K, it.lf.h * K);
+      if (b) x.drawImage(b, W - it.rt.w * K, 0, it.rt.w * K, it.rt.h * K);
+      _XK70C = { k, u: c.toDataURL("image/png"), p: "" };
+    });
+  }
   function _XK70Item() {
     const rt = _XK70Img("k70"), lf = _XK70Img("k7l");
-    return rt || lf ? { t: "k70", R: _XK70R(), hl: 1, rt, lf } : null;
+    if (!(rt || lf)) return null;
+    const it = { t: "k70", R: _XK70R(), hl: 1, rt, lf };
+    try { _XK70Warm(it); } catch (e) {}
+    return it;
   }
   /* px the logo row is pulled up into the top margin */
   function _XK70R() {
@@ -6518,7 +6538,14 @@ ${enh}<div class="xog">${f("aa.ne", "Name (English)", t.aa && t.aa.ne, 0, "e.g. 
   function _XK70Html(it, mode, batch, model) {
     if (mode === "cp" && !_0x24cd05.S.eoLogo) return "";
     if (mode === "pr" && !batch && model && _XK70MB(model)) return "";
-    const img = im => im ? `<img src="${im.s}" alt="" style="height:${im.h}px;width:${im.w}px;display:inline-block;vertical-align:top">` : "";
+    const img = im => im ? `<img src="${im.s}" alt="" width="${im.w}" height="${im.h}" style="height:${im.h}px;width:${im.w}px;display:inline-block;vertical-align:top">` : "";
+    if (mode === "cp" && _XK70C.k === _XK70Key(it) && _XK70C.u) {
+      return `<p style="margin:0 0 4pt;padding:0"><img src="${_XK70C.u}" alt="" width="100%" style="width:100%;height:auto;display:block;border:0"></p>`;
+    }
+    if (mode === "cp") {
+      /* e-Office editor drops div/height/line-height: use a plain fixed 50/50 table with align attributes, like the letterhead table */
+      return `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 4pt"><colgroup><col width="50%" style="width:50%"><col width="50%" style="width:50%"></colgroup><tr><td width="50%" align="left" valign="top" style="width:50%;padding:0;text-align:left;vertical-align:top">${it.lf ? img(it.lf) : "&nbsp;"}</td><td width="50%" align="right" valign="top" style="width:50%;padding:0;text-align:right;vertical-align:top">${it.rt ? img(it.rt) : "&nbsp;"}</td></tr></table>`;
+    }
     return `<div data-k70 style="margin:${mode === "pv" ? -it.R : 0}px 0 0 0;padding:0;line-height:0;height:${_XK70HPX}px"><table width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border:0"><tr><td style="padding:0;border:0;text-align:left;vertical-align:top;line-height:0">${img(it.lf)}</td><td style="padding:0;border:0;text-align:right;vertical-align:top;line-height:0">${img(it.rt)}</td></tr></table></div>`;
   }
   function _XDxRunPic(im, rid) {
@@ -6745,14 +6772,14 @@ ${card("k7l", "ഇടത്തേ ലോഗോ", "മുകളിൽ ഇടത�
             const _0x36d75d = _0x3d0594 === "cp";
             const _0x37872d = _0x36d75d ? `${(_0x3966a3 / _0x188f7a * 100).toFixed(1)}%` : `${_0x3966a3}pt`;
             const _0x5f301b = _0x36d75d ? "4%" : `${_0x435ede}pt`;
-            _0x552a38 = `<table width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2pt 0"><colgroup><col style="width:${_0x37872d}"><col style="width:${_0x5f301b}"><col style="width:${_0x36d75d ? "auto" : `${_0x138fac}pt`}"></colgroup>${_0x5f31b4.rows.map(_0x5c8ba1 => {
+            _0x552a38 = `<table width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:2pt 0"><colgroup><col style="width:${_0x37872d}"><col style="width:${_0x5f301b}"><col style="width:${_0x36d75d ? `${(100 - _0x3966a3 / _0x188f7a * 100 - 4).toFixed(1)}%` : `${_0x138fac}pt`}"></colgroup>${_0x5f31b4.rows.map(_0x5c8ba1 => {
               const _0x183f31 = _0x5c8ba1.ps[0].fk;
               return `<tr><td width="${_0x37872d}" style="padding:0;vertical-align:top;width:${_0x37872d};white-space:nowrap">${_0x5a63e0(_0xe9e860(_0x5c8ba1.lab, {
                 fk: _0x183f31
               }), _0x3d0594)}</td><td width="${_0x5f301b}" style="padding:0 2pt;vertical-align:top;width:${_0x5f301b};text-align:center">${_0x5a63e0(_0xe9e860(":", {
                 fk: _0x183f31,
                 l: Math.round(_0x510d5b(" ", _0x4b9246("size")) * 20)
-              }), _0x3d0594)}</td><td style="padding:0;vertical-align:top">${_0x5c8ba1.ps.map(_0x476641 => _0x5a63e0(_0x476641, _0x3d0594)).join("")}</td></tr>`;
+              }), _0x3d0594)}</td><td${_0x36d75d ? ` width="${(100 - _0x3966a3 / _0x188f7a * 100 - 4).toFixed(1)}%"` : ""} style="padding:0;vertical-align:top${_0x36d75d ? `;width:${(100 - _0x3966a3 / _0x188f7a * 100 - 4).toFixed(1)}%` : ""}">${_0x5c8ba1.ps.map(_0x476641 => _0x5a63e0(_0x476641, _0x3d0594)).join("")}</td></tr>`;
             }).join("")}</table>`;
           }
         } else {
