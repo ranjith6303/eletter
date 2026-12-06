@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>e-Letter – ഇൻസ്റ്റാൾ പരിശോധന</title>
+<meta name="theme-color" content="#155503">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  body{margin:0;font:16px/1.5 'Noto Sans Malayalam','Nirmala UI','Segoe UI',sans-serif;background:#f2f6ef;color:#1e293b}
+  header{background:#155503;color:#fff;padding:14px 16px}
+  header b{font-size:19px}
+  main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+  h2{font-size:16px;margin:18px 0 6px;color:#155503}
+  ul{list-style:none;margin:0;padding:0}
+  li{background:#fff;border:1px solid #d3e0cc;border-left-width:5px;border-radius:8px;margin:6px 0;padding:9px 12px}
+  li.ok{border-left-color:#2e7d32} li.bad{border-left-color:#c62828;background:#fff5f5} li.warn{border-left-color:#e6a100;background:#fffbe9}
+  li small{display:block;color:#475569;word-break:break-word}
+  button{font:inherit;border:0;border-radius:8px;padding:11px 18px;background:#155503;color:#fff;font-weight:700;margin:8px 8px 0 0}
+  button[disabled]{opacity:.45}
+  .note{font-size:14px;color:#475569}
+  code{background:#e8efe3;padding:1px 5px;border-radius:4px;word-break:break-all}
+</style>
+</head>
+<body>
+<header><b>ഇ-ലെറ്റർ</b> · ഇൻസ്റ്റാൾ പരിശോധന</header>
+<main>
+  <p class="note">ഈ പേജ് ഫോണിൽ/Chrome-ൽ <b>ഹോസ്റ്റ് ചെയ്ത വിലാസത്തിൽ</b> തുറക്കുക. ഓരോ ഘട്ടവും പരിശോധിച്ച് ഇൻസ്റ്റാൾ നടക്കാത്തതിന്റെ കാരണം കാണിക്കും. എല്ലാം ശരിയാണെങ്കിൽ താഴെ "ഇൻസ്റ്റാൾ ചെയ്യുക" ബട്ടൺ തെളിയും.</p>
+  <button id="inst" disabled>⬇ ഇൻസ്റ്റാൾ ചെയ്യുക</button><button id="again">🔄 വീണ്ടും പരിശോധിക്കുക</button>
+  <button id="open" onclick="location.href='./'">ആപ്പ് തുറക്കുക</button>
+  <h2>ഫലം</h2>
+  <ul id="res"></ul>
+  <p class="note" id="sum"></p>
+</main>
+<script>
+(function () {
+  var res = document.getElementById('res'), sum = document.getElementById('sum'), btn = document.getElementById('inst');
+  var deferred = null, bipt = false;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; bipt = true; btn.disabled = false; });
+  window.addEventListener('appinstalled', function () { add('ok', 'ആപ്പ് ഇൻസ്റ്റാൾ ആയി', 'ഹോം സ്ക്രീൻ / ആപ്പ് ലിസ്റ്റിലെ "e-Letter" ഐക്കൺ തുറക്കുക.'); });
+  btn.onclick = function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function (c) { add(c.outcome === 'accepted' ? 'ok' : 'warn', 'ഇൻസ്റ്റാൾ: ' + c.outcome, ''); deferred = null; btn.disabled = true; });
+  };
+  document.getElementById('again').onclick = function () { location.reload(); };
+
+  var bad = 0, warn = 0;
+  function add(kind, title, detail) {
+    if (kind === 'bad') bad++; if (kind === 'warn') warn++;
+    var li = document.createElement('li'); li.className = kind;
+    li.innerHTML = (kind === 'ok' ? '✅ ' : kind === 'bad' ? '❌ ' : '⚠️ ') + '<b>' + esc(title) + '</b>' + (detail ? '<small>' + esc(detail) + '</small>' : '');
+    res.appendChild(li);
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function get(name) {
+    return fetch(name + (name.indexOf('?') < 0 ? '?' : '&') + 'nosw=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.text().then(function (t) { return { r: r, t: t }; }); });
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  async function run() {
+    var ua = navigator.userAgent, loc = location.protocol, host = location.hostname;
+    // 1. address
+    if (loc === 'https:' || host === 'localhost' || host === '127.0.0.1') add('ok', 'വിലാസം സുരക്ഷിതമാണ് (https)', location.href);
+    else if (loc === 'file:') add('bad', 'ഫയൽ ആയി തുറന്നിരിക്കുന്നു (file://)', 'ഇൻസ്റ്റാൾ പ്രവർത്തിക്കണമെങ്കിൽ ഫയലുകൾ https വെബ് വിലാസത്തിൽ ഹോസ്റ്റ് ചെയ്ത് അവിടെ നിന്ന് തുറക്കണം (README കാണുക).');
+    else add('bad', 'വിലാസം https അല്ല: ' + loc, 'Chrome http വിലാസത്തിൽ ഇൻസ്റ്റാൾ അനുവദിക്കില്ല. https ഉള്ള ഹോസ്റ്റിംഗ് ഉപയോഗിക്കുക.');
+    // 2. browser
+    var ios = /iPad|iPhone|iPod/.test(ua);
+    if (/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Telegram|Line\/|MiuiBrowser|GSA\//.test(ua)) add('bad', 'ഇത് മറ്റൊരു ആപ്പിനുള്ളിലെ ബ്രൗസറാണ്', 'WhatsApp / Telegram / Gmail തുടങ്ങിയവയിലെ ലിങ്ക് വഴി തുറക്കരുത്. വിലാസം പകർത്തി Chrome-ൽ നേരിട്ട് തുറക്കുക.');
+    else if (ios) add('warn', 'iPhone / iPad', 'iPhone-ൽ Chrome-ൽ നിന്ന് ഇൻസ്റ്റാൾ നടക്കില്ല. Safari-യിൽ തുറന്ന് Share ബട്ടൺ -> "Add to Home Screen" ഉപയോഗിക്കുക.');
+    else if (!/Chrome\/|CriOS|EdgA|SamsungBrowser/.test(ua)) add('warn', 'Chrome അല്ലാത്ത ബ്രൗസർ', 'Chrome (Android) അല്ലെങ്കിൽ Edge/Samsung Internet ഉപയോഗിക്കുക.');
+    else add('ok', 'ബ്രൗസർ ശരിയാണ്', ua.slice(0, 120));
+    // 3. already installed?
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) add('ok', 'ഇത് ഇൻസ്റ്റാൾ ചെയ്ത ആപ്പായി തന്നെയാണ് തുറന്നിരിക്കുന്നത്', 'ഇൻസ്റ്റാൾ ചെയ്യേണ്ടതില്ല.');
+    // 4. files on the server
+    var files = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+    var man = null;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      try {
+        var x = await get(f), ct = x.r.headers.get('content-type') || '';
+        if (!x.r.ok) { add('bad', f + ' കണ്ടെത്തിയില്ല (HTTP ' + x.r.status + ')', 'ഈ ഫയൽ index.html ഉള്ള അതേ ഫോൾഡറിൽ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.'); continue; }
+        if (f === 'sw.js') {
+          if (/^\s*</.test(x.t)) add('bad', 'sw.js ന് പകരം ഒരു വെബ് പേജാണ് കിട്ടുന്നത്', 'ഹോസ്റ്റ് ഫയൽ ഇല്ലാത്തപ്പോൾ index.html തിരിച്ചു തരുന്നു. sw.js അപ്‌ലോഡ് ചെയ്തിട്ടുണ്ടോ എന്ന് നോക്കുക.');
+          else if (!/javascript|ecmascript/i.test(ct)) add('warn', 'sw.js ന്റെ content-type: ' + ct, 'JavaScript ആയിരിക്കണം; ഹോസ്റ്റിംഗ് സെറ്റിംഗ് നോക്കുക.');
+          else add('ok', 'sw.js ലഭ്യമാണ്', ct + ' · ' + x.t.length + ' bytes');
+        } else if (f === 'manifest.webmanifest') {
+          try { man = JSON.parse(x.t); add('ok', 'manifest.webmanifest ലഭ്യമാണ്', (man.name || '') + ' · ' + ct); }
+          catch (e) { add('bad', 'manifest.webmanifest ശരിയായ JSON അല്ല', /^\s*</.test(x.t) ? 'ഫയലിന് പകരം ഒരു വെബ് പേജാണ് കിട്ടുന്നത് (ഫയൽ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല, അല്ലെങ്കിൽ ലോഗിൻ/പാസ്‌വേഡ് സംരക്ഷണം ഉണ്ട്).' : String(e)); }
+        } else if (/\.png$/.test(f)) {
+          var dim = await new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im.naturalWidth + 'x' + im.naturalHeight); }; im.onerror = function () { ok(''); }; im.src = f + '?nosw=' + Date.now(); });
+          if (dim) add('ok', f + ' ലഭ്യമാണ്', dim); else add('bad', f + ' ഒരു ചിത്രമായി തുറക്കുന്നില്ല', 'ഫയൽ ശരിയായി അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.');
+        } else add('ok', f + ' ലഭ്യമാണ്', Math.round(x.t.length / 1024) + ' KB');
+      } catch (e) { add('bad', f + ' എടുക്കാൻ കഴിഞ്ഞില്ല', String(e)); }
+    }
+    // 5. manifest contents
+    if (man) {
+      var icons = man.icons || [], has = function (s) { return icons.some(function (i) { return (i.sizes || '').split(' ').indexOf(s) >= 0; }); };
+      if (!(man.name || man.short_name)) add('bad', 'manifest-ൽ name ഇല്ല', '');
+      if (['standalone', 'fullscreen', 'minimal-ui'].indexOf(man.display) < 0) add('bad', 'manifest display: ' + man.display, 'standalone ആയിരിക്കണം.');
+      if (!has('192x192') || !has('512x512')) add('bad', 'manifest-ൽ 192x192, 512x512 ഐക്കണുകൾ വേണം', '');
+      if (man.name && has('192x192') && has('512x512') && man.display === 'standalone') add('ok', 'manifest ശരിയാണ്', 'start_url: ' + man.start_url + ' · scope: ' + man.scope);
+    }
+    // 6. service worker
+    if (!('serviceWorker' in navigator)) add('bad', 'ഈ ബ്രൗസറിൽ service worker ഇല്ല', 'പ്രൈവറ്റ്/Incognito ടാബിലോ പഴയ ബ്രൗസറിലോ ആകാം. സാധാരണ Chrome ടാബിൽ തുറക്കുക.');
+    else {
+      try {
+        var reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) reg = await navigator.serviceWorker.register('sw.js');
+        await Promise.race([navigator.serviceWorker.ready, sleep(10000)]);
+        reg = await navigator.serviceWorker.getRegistration();
+        var st = reg && (reg.active ? 'active' : reg.installing ? 'installing' : reg.waiting ? 'waiting' : 'none');
+        if (st === 'active') add('ok', 'Service worker പ്രവർത്തിക്കുന്നു', 'scope: ' + reg.scope);
+        else add('warn', 'Service worker നില: ' + st, 'ഏതാനും സെക്കൻഡ് കഴിഞ്ഞ് "വീണ്ടും പരിശോധിക്കുക" അമർത്തുക.');
+        var keys = await caches.keys(), n = 0;
+        for (var k = 0; k < keys.length; k++) n += (await (await caches.open(keys[k])).keys()).length;
+        if (n >= 5) add('ok', 'ഓഫ്‌ലൈൻ ഫയലുകൾ ഫോണിൽ സൂക്ഷിച്ചു', n + ' ഫയലുകൾ · ' + keys.join(', '));
+        else add('warn', 'ഓഫ്‌ലൈൻ ഫയലുകൾ ഇതുവരെ പൂർണ്ണമല്ല (' + n + ')', 'ഇന്റർനെറ്റ് ഉള്ളപ്പോൾ പേജ് ഒരിക്കൽ കൂടി തുറന്ന് വീണ്ടും പരിശോധിക്കുക.');
+      } catch (e) {
+        add('bad', 'Service worker രജിസ്റ്റർ ചെയ്യാൻ കഴിഞ്ഞില്ല', String(e && e.message || e));
+      }
+    }
+    // 7. does Chrome allow install now?
+    await sleep(2500);
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) { /* installed */ }
+    else if (bipt) add('ok', 'Chrome ഇൻസ്റ്റാൾ അനുവദിക്കുന്നു', 'മുകളിലെ "ഇൻസ്റ്റാൾ ചെയ്യുക" ബട്ടൺ അമർത്തുക.');
+    else if (bad === 0) add('warn', 'Chrome ഇതുവരെ ഇൻസ്റ്റാൾ ഓഫർ ചെയ്തിട്ടില്ല', 'ഒരുപക്ഷേ ആപ്പ് ഇതിനകം ഇൻസ്റ്റാൾ ചെയ്തിട്ടുണ്ടാകാം (ആപ്പ് ലിസ്റ്റ് നോക്കുക), അല്ലെങ്കിൽ ഒരിക്കൽ ഒഴിവാക്കിയതാകാം (Chrome ക്രമീകരണം -> Site settings -> ഈ സൈറ്റിന്റെ ഡാറ്റ മായ്ച്ച് വീണ്ടും തുറക്കുക). Chrome മെനു (⋮) -> "Install app" ഉണ്ടോ എന്നും നോക്കുക.');
+    sum.textContent = bad ? ('❌ ' + bad + ' പ്രശ്നം കണ്ടു. മുകളിലെ ചുവന്ന ഭാഗം ശരിയാക്കി "വീണ്ടും പരിശോധിക്കുക" അമർത്തുക.') : (warn ? '⚠️ മുന്നറിയിപ്പുകൾ മാത്രം; മുകളിൽ നോക്കുക.' : '✅ എല്ലാം ശരിയാണ്.');
+  }
+  run();
+})();
+</script>
+</body>
+</html>
