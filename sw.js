@@ -6,7 +6,7 @@
    - The page's own update logic talks to this worker: message "info" -> reply {notice}, message "skip" -> activate.
    To roll out a NEW sw.js (optional): change VERSION below. Put a short text in NOTICE if you want the
    app to show "പുതിയ പതിപ്പ് ലഭ്യമാണ്: …  [പുതുക്കുക]"; leave NOTICE empty for a silent update. */
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const NOTICE = '';
 const CACHE = 'eletter-' + VERSION;
 const INDEX = new URL('index.html', self.registration.scope).href;
